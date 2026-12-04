@@ -13,14 +13,27 @@
    COLOUR one fixed candy world: pink housing on polka-dot blush ground, seven pastel jelly colours
    TYPE Jua for everything
    LAYOUT laptop: hold+score | board | next+level, pad under; phone: two stat strips, board, pad */
-:root{color-scheme:light;--pink:#ff8fb1;--pinkd:#e8678f;--ink:#4a2b3a;--soft:#a0607a;--cream:#fff7fb;--line:#ffd3e2}
+:root{color-scheme:light;--pink:#ff8fb1;--pinkd:#e8678f;--rose:#bf3463;--ink:#4a2b3a;--soft:#8a4560;--cream:#fff7fb;--line:#ffd3e2}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:#ffe3ee radial-gradient(#ffd0e1 2.5px,transparent 3px) 0 0/24px 24px;color:var(--ink);font:16px/1.4 "Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:auto;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .app{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 16px}
-header{display:flex;align-items:center;gap:14px}
-h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:400;color:var(--pinkd);text-shadow:0 3px 0 #fff}
-.machine{display:grid;grid-template-columns:118px auto 118px;gap:14px;align-items:start;background:#fff;border:4px solid var(--pink);border-radius:28px;padding:14px;box-shadow:0 8px 0 var(--pinkd)}
+header{position:relative;display:flex;align-items:center;gap:12px}
+.bunny{width:54px;height:60px;flex:none;display:block}
+.bunny.hop{animation:hop .45s ease-out 2}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) rotate(-4deg)}}
+.bubble{position:absolute;left:0;top:calc(100% + 8px);z-index:5;background:#fff;border:3px solid var(--pink);border-radius:14px;padding:6px 12px;font-size:17px;color:var(--rose);white-space:nowrap;box-shadow:0 4px 0 var(--pinkd);opacity:0;transform:translateY(-4px) scale(.95);transition:opacity .2s,transform .2s;pointer-events:none}
+.bubble::before{content:"";position:absolute;left:18px;top:-17px;border:7px solid transparent;border-bottom:10px solid var(--pink)}
+.bubble.show{opacity:1;transform:none}
+.card .bunny{width:72px;height:80px;margin:0 auto 2px}
+.card .cast{display:flex;justify-content:center;gap:2px;margin:0 0 12px}
+.card .cast .bunny{width:34px;height:38px;margin:0}
+.friend .bunny{width:96px;height:108px;margin:4px auto 0}
+.friend b{display:block;text-align:center;font-weight:400;font-size:18px}
+.bubble small{display:block;font-size:13px;color:var(--soft);line-height:1.2}
+@media(prefers-reduced-motion:reduce){.bunny.hop{animation:none}.bubble{transition:none}}
+h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:400;color:var(--rose);text-shadow:0 3px 0 #fff}
+.machine{position:relative;display:grid;grid-template-columns:118px auto 118px;gap:14px;align-items:start;background:#fff;border:4px solid var(--pink);border-radius:28px;padding:14px;box-shadow:0 8px 0 var(--pinkd)}
 .side{display:grid;gap:10px}
 .box{background:var(--cream);border:2px solid var(--line);border-radius:16px;padding:8px 10px}
 .box span{display:block;font-size:14px;color:var(--soft)}
@@ -28,16 +41,16 @@ h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:400;colo
 .well{position:relative;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#fffafd;touch-action:none}
 canvas{display:block}
 .mini{margin:4px auto 0}
-.overlay{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:12%;background:rgba(255,247,251,.3)}
+.overlay{position:absolute;inset:0;border-radius:24px;z-index:4;display:flex;justify-content:center;align-items:flex-start;padding-top:12%;background:rgba(255,247,251,.3)}
 .overlay[hidden]{display:none}
 .card{background:#fff;border:3px solid var(--pink);border-radius:20px;padding:16px 18px 18px;text-align:center;box-shadow:0 6px 0 var(--pinkd);width:min(88%,270px)}
-.card h2{margin:0 0 6px;font-weight:400;font-size:28px;line-height:1.1;color:var(--pinkd)}
+.card h2{white-space:nowrap;margin:0 0 6px;font-weight:400;font-size:28px;line-height:1.1;color:var(--rose)}
 .card p{margin:0 0 12px}
 .card small{display:block;margin-top:12px;font-size:13px;color:var(--soft)}
-.go{font:inherit;font-size:20px;color:#fff;background:var(--pink);border:0;border-radius:99px;padding:10px 28px;min-height:48px;box-shadow:0 4px 0 var(--pinkd);cursor:pointer}
+.go{white-space:nowrap;font:inherit;font-size:20px;color:#fff;background:#c93a6a;border:0;border-radius:99px;padding:10px 28px;min-height:48px;box-shadow:0 4px 0 var(--pinkd);cursor:pointer}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkd)}
 .pad{display:flex;gap:10px;justify-content:center;width:100%;max-width:440px}
-.pad button,.pause{flex:1 1 0;max-width:66px;height:54px;border-radius:16px;border:3px solid var(--pink);background:#fff;color:var(--pinkd);box-shadow:0 4px 0 var(--pinkd);font:inherit;font-size:15px;display:grid;place-items:center;cursor:pointer;touch-action:none;padding:0}
+.pad button,.pause{flex:1 1 0;max-width:66px;height:54px;border-radius:16px;border:3px solid var(--pink);background:#fff;color:var(--rose);box-shadow:0 4px 0 var(--pinkd);font:inherit;font-size:15px;display:grid;place-items:center;cursor:pointer;touch-action:none;padding:0}
 .pause{flex:none;width:48px;height:44px;border-radius:14px}
 .pad button:active,.pad button.on,.pause:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkd)}
 .pad svg,.pause svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -49,27 +62,29 @@ canvas{display:block}
 .left{order:0}.right{order:1}.well{order:2;justify-self:center}
 .box{padding:4px 8px;display:flex;flex-direction:column;justify-content:center}
 .stat b{font-size:19px}
+.friend{display:none}
 .mini{margin:2px auto 0}
 .keys{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header><h1>말랑 테트리스</h1><button class="pause" id="pauseBtn" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></header>
+  <header><span id="bun"></span><h1>말랑 테트리스</h1><div class="bubble" id="bubble" role="status" aria-live="polite"></div><button class="pause" id="pauseBtn" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></header>
   <div class="machine">
     <div class="side left">
       <div class="box"><span>홀드</span><canvas class="mini" id="hold"></canvas></div>
       <div class="box stat"><span>점수</span><b id="score">0</b></div>
       <div class="box stat"><span>최고</span><b id="best">0</b></div>
+      <div class="box friend"><span>응원 친구</span><div id="friend"></div><b id="fname"></b></div>
     </div>
     <div class="well" id="well"><canvas id="board" aria-label="테트리스 판"></canvas>
-      <div class="overlay" id="ov"><div class="card" id="card"></div></div>
     </div>
     <div class="side right">
       <div class="box"><span>다음</span><canvas class="mini" id="next"></canvas></div>
       <div class="box stat"><span>레벨</span><b id="level">1</b></div>
       <div class="box stat"><span>줄</span><b id="lines">0</b></div>
     </div>
+    <div class="overlay" id="ov"><div class="card" id="card"></div></div>
   </div>
   <div class="pad" id="pad">
     <button data-a="hold" aria-label="홀드">홀드</button>
@@ -133,6 +148,75 @@ function sprite(t, s) {
   const c = cv.getContext("2d"); c.scale(dpr, dpr); paintCell(c, s, t);
   return sprites[k] = cv;
 }
+// --- 단계별 응원 친구 (주문은 토끼입니까? 캐릭터를 단순하게 따라 그린 팬아트풍 그림) ---
+const INK = "#3b2330", LINE = `fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"`;
+const EYES = {
+  normal: `<circle cx="24" cy="46" r="3.4" fill="${INK}"/><circle cx="40" cy="46" r="3.4" fill="${INK}"/><circle cx="23" cy="44.8" r="1.2" fill="#fff"/><circle cx="39" cy="44.8" r="1.2" fill="#fff"/>`,
+  happy: `<path d="M20 47.5q4-6 8 0M36 47.5q4-6 8 0" ${LINE}/>`,
+  sad: `<path d="M20 47.5l8-2.5M44 47.5l-8-2.5" ${LINE}/><path d="M19 49c-2.2 3.2-2.2 5.4 0 6.4 2.2-1 2.2-3.2 0-6.4z" fill="#7fd3ff"/>`
+};
+const MOUTHS = {
+  normal: `<path d="M32 53v1.6M32 54.6q-2.5 3-5 1M32 54.6q2.5 3 5 1" ${LINE}/>`,
+  happy: `<path d="M27 54q5 7.5 10 0z" fill="#ff7a9e" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+  sad: `<path d="M28 58.5q4-4 8 0" ${LINE}/>`
+};
+const tippy = mood => `<svg class="bunny" viewBox="0 0 64 72" aria-hidden="true">
+  <g stroke="#f0a9c0" stroke-width="2.5" fill="#fff"><ellipse cx="22" cy="19" rx="7" ry="17" transform="rotate(-12 22 32)"/><ellipse cx="42" cy="19" rx="7" ry="17" transform="rotate(${mood === "sad" ? 34 : 14} 42 32)"/></g>
+  <g fill="#ffc2d4"><ellipse cx="22" cy="20" rx="3.2" ry="11" transform="rotate(-12 22 32)"/><ellipse cx="42" cy="20" rx="3.2" ry="11" transform="rotate(${mood === "sad" ? 34 : 14} 42 32)"/></g>
+  <ellipse cx="32" cy="48" rx="24" ry="20" fill="#fff" stroke="#f0a9c0" stroke-width="2.5"/>
+  <path d="M10.5 53q21.5 16 43 0-4.5 12.5-21.5 13.5-17-1-21.5-13.5z" fill="#ffeef4"/>
+  <g fill="#ff8fb1"><path d="M43 31l-8-5v10zM43 31l8-5v10z"/><circle cx="43" cy="31" r="3"/></g>
+  <g fill="#ff9fbd" opacity=".75"><ellipse cx="16.5" cy="53" rx="5" ry="3"/><ellipse cx="47.5" cy="53" rx="5" ry="3"/></g>
+  ${EYES[mood]}<ellipse cx="32" cy="51" rx="2.4" ry="1.8" fill="#ff7a9e"/>${MOUTHS[mood]}</svg>`;
+const P_EYES = {
+  normal: c => `<ellipse cx="25" cy="47" rx="3.3" ry="4.3" fill="${c}"/><ellipse cx="39" cy="47" rx="3.3" ry="4.3" fill="${c}"/><path d="M21.5 43.2q3.5-2 7 0M35.5 43.2q3.5-2 7 0" ${LINE}/><circle cx="24" cy="45.4" r="1.4" fill="#fff"/><circle cx="38" cy="45.4" r="1.4" fill="#fff"/>`,
+  happy: () => `<path d="M21.5 48q3.5-5 7 0M35.5 48q3.5-5 7 0" ${LINE}/>`,
+  sad: () => `<path d="M21.5 48.5l7-2.2M42.5 48.5l-7-2.2" ${LINE}/><path d="M22 50.5c-2 3-2 5 0 6 2-1 2-3 0-6z" fill="#7fd3ff"/>`
+};
+const P_MOUTH = {
+  normal: `<path d="M29.5 54q2.5 2.2 5 0" ${LINE}/>`,
+  happy: `<path d="M28 53.5q4 6 8 0z" fill="#ff7a9e" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+  sad: `<path d="M29 56.5q3-3 6 0" ${LINE}/>`
+};
+const SHORT = h => `<path d="M12 48Q10 24 32 23Q54 24 52 48Q51 58 47 60H17Q13 58 12 48z" fill="${h}"/>`;
+const LONG = h => `<path d="M11 46Q10 23 32 22Q54 23 53 46L56 70H8z" fill="${h}"/>`;
+const BACK = {
+  cocoa: SHORT, chino: LONG, chiya: LONG,
+  rize: h => `<ellipse cx="8" cy="52" rx="6" ry="15" fill="${h}"/><ellipse cx="56" cy="52" rx="6" ry="15" fill="${h}"/>` + SHORT(h),
+  sharo: h => SHORT(h) + `<g fill="${h}"><circle cx="13" cy="52" r="6"/><circle cx="51" cy="52" r="6"/><circle cx="12" cy="42" r="5"/><circle cx="52" cy="42" r="5"/></g>`
+};
+const TIPPY_HAT = `<g stroke="#e8dce2"><ellipse cx="23" cy="11" rx="2.6" ry="4.2" fill="#fff" stroke-width="1.5"/><ellipse cx="41" cy="11" rx="2.6" ry="4.2" fill="#fff" stroke-width="1.5"/><ellipse cx="32" cy="18" rx="14" ry="9" fill="#fff" stroke-width="2"/></g><circle cx="28" cy="18" r="1.3" fill="${INK}"/><circle cx="36" cy="18" r="1.3" fill="${INK}"/>`;
+const ACC = {
+  cocoa: `<g fill="#ff8fb1"><circle cx="46" cy="29.5" r="2.6"/><circle cx="49.5" cy="32.5" r="2.6"/><circle cx="46" cy="35.5" r="2.6"/><circle cx="42.5" cy="32.5" r="2.6"/></g><circle cx="46" cy="32.5" r="1.8" fill="#ffe066"/>`,
+  chino: `<path d="M16 37l4 4M20 37l-4 4M20 32l4 4M24 32l-4 4" stroke="#2d5fa6" stroke-width="1.8" stroke-linecap="round"/>` + TIPPY_HAT,
+  rize: `<g fill="#4b3a6b"><path d="M8 37l-5-3v6zM8 37l5-3v6zM56 37l-5-3v6zM56 37l5-3v6z"/></g>`,
+  chiya: `<path d="M15 33Q32 18 49 33" fill="none" stroke="#5fae7c" stroke-width="3.5" stroke-linecap="round"/>`,
+  sharo: `<path d="M15 33Q32 18 49 33" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`
+};
+const CAST = [
+  {n: "코코아", s: "cocoa", h: "#d39a64", e: "#8d6bbf", cl: "#ff9fbd", hi: "언니한테 맡겨! 같이 쌓아 보자!"},
+  {n: "치노", s: "chino", h: "#b8d8f2", e: "#4b78c4", cl: "#8ab4e8", hi: "…집중해서 차근차근 해 봐요."},
+  {n: "리제", s: "rize", h: "#8f6cc7", e: "#6e52a8", cl: "#b79be6", hi: "좋아, 지금부터 실전 훈련이다!"},
+  {n: "치야", s: "chiya", h: "#2f2b36", e: "#7a5a46", cl: "#7fcf9c", hi: "천천히, 차곡차곡 쌓으면 돼요."},
+  {n: "샤로", s: "sharo", h: "#f3d37c", e: "#5c86c9", cl: "#ffd76b", hi: "여, 여기까지 오다니 제법인걸!"},
+  {n: "티피", s: "tippy", hi: "후후, 여기부턴 내가 지켜보겠다."}
+];
+const ci = () => (S.level - 1) % CAST.length;
+function chara(i, mood) {
+  const c = CAST[i]; if (c.s === "tippy") return tippy(mood);
+  return `<svg class="bunny" viewBox="0 0 64 72" aria-hidden="true">${BACK[c.s](c.h)}<path d="M18 72Q20 61 32 61Q44 61 46 72z" fill="${c.cl}"/>
+  <ellipse cx="32" cy="45" rx="17.5" ry="16.5" fill="#ffe8da"/><path d="M14 45Q12 25 32 24Q52 25 50 45Q47 35 41 37Q37 31 32 36Q27 31 23 37Q17 35 14 45z" fill="${c.h}"/>
+  ${ACC[c.s]}<g fill="#ff9fbd" opacity=".7"><ellipse cx="19.5" cy="52.5" rx="4" ry="2.4"/><ellipse cx="44.5" cy="52.5" rx="4" ry="2.4"/></g>${P_EYES[mood](c.e)}${P_MOUTH[mood]}</svg>`;
+}
+let sayT = 0;
+function say(text, mood, ms) {
+  clearTimeout(sayT); const c = CAST[ci()];
+  $("bun").innerHTML = $("friend").innerHTML = chara(ci(), mood); $("bun").title = $("fname").textContent = c.n;
+  const b = $("bubble"), who = document.createElement("small"); who.textContent = c.n;
+  b.replaceChildren(who, text); b.classList.toggle("show", !!text);
+  if (mood === "happy") { $("bun").firstChild.classList.add("hop"); $("friend").firstChild.classList.add("hop"); }
+  if (ms) sayT = setTimeout(() => say("", "normal"), ms);
+}
 function heart(c, x, y, r) { c.beginPath(); c.moveTo(x, y + r * .9); c.bezierCurveTo(x - r * 1.6, y - r * .2, x - r * .6, y - r * 1.4, x, y - r * .45); c.bezierCurveTo(x + r * .6, y - r * 1.4, x + r * 1.6, y - r * .2, x, y + r * .9); c.fill(); }
 
 // --- 판 규칙 ---
@@ -168,6 +252,7 @@ function lock() {
   const full = []; S.board.forEach((row, r) => { if (row.every(Boolean)) full.push(r); });
   if (full.length) {
     S.anim = {rows: full, t: performance.now()};
+    say(full.length === 4 ? "테트리스! 역시 나에게 맡겨라!" : "역시 나에게 맡겨라!", "happy", 1800);
     if (!CALM) full.forEach(r => S.board[r].forEach((t, c) => { for (let k = 0; k < 2; k++) parts.push({x: (c + .5) * cs, y: (r - HID + .5) * cs, vx: (Math.random() - .5) * cs * .02, vy: -(Math.random() * .6 + .3) * cs * .02, life: 800, max: 800, col: COL[t][0], r: cs * (.16 + Math.random() * .12)}); }));
   } else { spawn(nextType()); minis(); }
   hud();
@@ -176,18 +261,20 @@ function finishClear() {
   const n = S.anim.rows.length;
   S.board = S.board.filter((_, r) => !S.anim.rows.includes(r));
   while (S.board.length < ROWS) S.board.unshift(Array(COLS).fill(0));
+  const was = S.level;
   S.score += SCORE[n] * S.level; S.lines += n; S.level = 1 + Math.floor(S.lines / 10);
+  if (S.level > was) say(`레벨 ${S.level}! ${CAST[ci()].hi}`, "happy", 2800);
   S.anim = null; spawn(nextType()); minis(); hud();
 }
 function gameOver() {
   S.mode = "over"; S.cur = null; S.overAt = performance.now();
   const isBest = S.score > best && S.score > 0;
   if (isBest) { best = S.score; try { localStorage.setItem("mallang-best", best); } catch (e) {} }
-  hud(); showCard("over", isBest);
+  say("", "sad"); hud(); showCard("over", isBest);
 }
 function start() {
   Object.assign(S, {board: empty(), queue: [], hold: null, canHold: true, score: 0, lines: 0, level: 1, anim: null, mode: "play"});
-  parts = []; spawn(nextType()); minis(); hud(); showCard(null);
+  parts = []; say(CAST[0].hi, "normal", 2400); spawn(nextType()); minis(); hud(); showCard(null);
 }
 function pause() {
   if (S.mode === "play") { S.mode = "pause"; showCard("pause"); }
@@ -202,9 +289,9 @@ function hud() {
 function showCard(kind, isBest) {
   $("ov").hidden = !kind; if (!kind) { $("well").focus?.(); return; }
   const c = {
-    title: `<h2>말랑 테트리스</h2><p>블록 친구들을 차곡차곡 쌓아서 한 줄을 꽉 채워 주세요.</p><button class="go" id="goBtn">시작하기</button><small>줄을 지우면 친구들이 하트로 변해요</small>`,
+    title: `<h2>말랑 테트리스</h2><p>블록 친구들을 차곡차곡 쌓아서 한 줄을 꽉 채워 주세요.</p><div class="cast">${CAST.map((_, i) => chara(i, "normal")).join("")}</div><button class="go" id="goBtn">시작하기</button><small>레벨이 오를 때마다 다른 친구가 응원하러 와요</small>`,
     pause: `<h2>잠깐 쉬는 중</h2><p>친구들도 숨 돌리는 중이에요.</p><button class="go" id="goBtn">계속하기</button>`,
-    over: `<h2>앗, 꽉 찼어요</h2><p>점수 <b id="finalScore"></b>${isBest ? "<br>최고 기록이에요!" : ""}</p><button class="go" id="goBtn">다시 하기</button>`
+    over: `${chara(ci(), "sad")}<h2>아 아깝다!</h2><p>다음에 더 열심히 하자<br>점수 <b id="finalScore"></b>${isBest ? "<br>그래도 최고 기록이에요!" : ""}</p><button class="go" id="goBtn">다시 하기</button>`
   }[kind];
   $("card").innerHTML = c;
   if (kind === "over") $("finalScore").textContent = S.score.toLocaleString();
@@ -318,7 +405,7 @@ function demo() {
 const boot = d => {
   if (d && d.board && d.board.length === ROWS) { Object.assign(S, d, {anim: null, lockT: 0, mode: d.mode === "play" ? "pause" : d.mode}); }
   else demo();
-  layout(); hud(); showCard(S.mode === "play" ? null : S.mode);
+  layout(); hud(); say("", S.mode === "over" ? "sad" : "normal"); showCard(S.mode === "play" ? null : S.mode);
   requestAnimationFrame(t => { last = t; frame(t); });
 };
 window.claude?.hot?.snapshot?.(() => ({board: S.board, cur: S.cur, queue: S.queue, hold: S.hold, canHold: S.canHold, score: S.score, lines: S.lines, level: S.level, mode: S.mode}));
