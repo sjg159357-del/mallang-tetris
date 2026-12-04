@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말랑 테트리스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+/* VOICE occasion: a toy, cheerful and squishy
+   IDEA a candy-pink handheld toy machine; every block is a jelly friend with a face
+   PICTURE the playfield itself, filled with face blocks that blink into hearts when a line clears
+   COLOUR one fixed candy world: pink housing on polka-dot blush ground, seven pastel jelly colours
+   TYPE Jua for everything
+   LAYOUT laptop: hold+score | board | next+level, pad under; phone: two stat strips, board, pad */
+:root{color-scheme:light;--pink:#ff8fb1;--pinkd:#e8678f;--ink:#4a2b3a;--soft:#a0607a;--cream:#fff7fb;--line:#ffd3e2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#ffe3ee radial-gradient(#ffd0e1 2.5px,transparent 3px) 0 0/24px 24px;color:var(--ink);font:16px/1.4 "Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:auto;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 16px}
+header{display:flex;align-items:center;gap:14px}
+h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:400;color:var(--pinkd);text-shadow:0 3px 0 #fff}
+.machine{display:grid;grid-template-columns:118px auto 118px;gap:14px;align-items:start;background:#fff;border:4px solid var(--pink);border-radius:28px;padding:14px;box-shadow:0 8px 0 var(--pinkd)}
+.side{display:grid;gap:10px}
+.box{background:var(--cream);border:2px solid var(--line);border-radius:16px;padding:8px 10px}
+.box span{display:block;font-size:14px;color:var(--soft)}
+.stat b{display:block;font-weight:400;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.well{position:relative;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#fffafd;touch-action:none}
+canvas{display:block}
+.mini{margin:4px auto 0}
+.overlay{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:12%;background:rgba(255,247,251,.3)}
+.overlay[hidden]{display:none}
+.card{background:#fff;border:3px solid var(--pink);border-radius:20px;padding:16px 18px 18px;text-align:center;box-shadow:0 6px 0 var(--pinkd);width:min(88%,270px)}
+.card h2{margin:0 0 6px;font-weight:400;font-size:28px;line-height:1.1;color:var(--pinkd)}
+.card p{margin:0 0 12px}
+.card small{display:block;margin-top:12px;font-size:13px;color:var(--soft)}
+.go{font:inherit;font-size:20px;color:#fff;background:var(--pink);border:0;border-radius:99px;padding:10px 28px;min-height:48px;box-shadow:0 4px 0 var(--pinkd);cursor:pointer}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkd)}
+.pad{display:flex;gap:10px;justify-content:center;width:100%;max-width:440px}
+.pad button,.pause{flex:1 1 0;max-width:66px;height:54px;border-radius:16px;border:3px solid var(--pink);background:#fff;color:var(--pinkd);box-shadow:0 4px 0 var(--pinkd);font:inherit;font-size:15px;display:grid;place-items:center;cursor:pointer;touch-action:none;padding:0}
+.pause{flex:none;width:48px;height:44px;border-radius:14px}
+.pad button:active,.pad button.on,.pause:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkd)}
+.pad svg,.pause svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.keys{margin:0;font-size:14px;color:var(--soft);text-align:center}
+:focus-visible{outline:3px solid #6cc8ff;outline-offset:2px}
+@media(max-width:639px){
+.machine{grid-template-columns:minmax(0,1fr);padding:10px;gap:8px;border-radius:22px}
+.side{grid-auto-flow:column;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+.left{order:0}.right{order:1}.well{order:2;justify-self:center}
+.box{padding:4px 8px;display:flex;flex-direction:column;justify-content:center}
+.stat b{font-size:19px}
+.mini{margin:2px auto 0}
+.keys{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>말랑 테트리스</h1><button class="pause" id="pauseBtn" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></header>
+  <div class="machine">
+    <div class="side left">
+      <div class="box"><span>홀드</span><canvas class="mini" id="hold"></canvas></div>
+      <div class="box stat"><span>점수</span><b id="score">0</b></div>
+      <div class="box stat"><span>최고</span><b id="best">0</b></div>
+    </div>
+    <div class="well" id="well"><canvas id="board" aria-label="테트리스 판"></canvas>
+      <div class="overlay" id="ov"><div class="card" id="card"></div></div>
+    </div>
+    <div class="side right">
+      <div class="box"><span>다음</span><canvas class="mini" id="next"></canvas></div>
+      <div class="box stat"><span>레벨</span><b id="level">1</b></div>
+      <div class="box stat"><span>줄</span><b id="lines">0</b></div>
+    </div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-a="hold" aria-label="홀드">홀드</button>
+    <button data-a="left" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-a="rot" aria-label="회전"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M19 4v4h-4"/></svg></button>
+    <button data-a="right" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button data-a="down" aria-label="천천히 내리기"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 12l6 6 6-6"/></svg></button>
+    <button data-a="drop" aria-label="바로 떨어뜨리기"><svg viewBox="0 0 24 24"><path d="M12 3v11M7 9l5 5 5-5M5 20h14"/></svg></button>
+  </div>
+  <p class="keys">← → 이동 · ↑ 또는 X 회전 · Z 반대 회전 · ↓ 내리기 · 스페이스 쿵 · C 홀드 · P 쉬기</p>
+</div>
+<script>
+{
+const COLS = 10, ROWS = 22, HID = 2, CLEAR_MS = matchMedia("(prefers-reduced-motion: reduce)").matches ? 60 : 300;
+const CALM = CLEAR_MS < 100;
+const SHAPES = {I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], O:[[1,1],[1,1]], T:[[0,1,0],[1,1,1],[0,0,0]], S:[[0,1,1],[1,1,0],[0,0,0]], Z:[[1,1,0],[0,1,1],[0,0,0]], J:[[1,0,0],[1,1,1],[0,0,0]], L:[[0,0,1],[1,1,1],[0,0,0]]};
+const COL = {I:["#7fd3ff","#4aa6de"], O:["#ffe066","#e3b432"], T:["#c39bff","#9670dc"], S:["#7fe6b0","#45b583"], Z:["#ff8fa8","#e05f7e"], J:["#8fa6ff","#5f76de"], L:["#ffb26b","#e6893b"], X:["#eadfe6","#c6b4bf"]};
+const FACE = {I:"happy", O:"dot", T:"dot", S:"wink", Z:"happy", J:"dot", L:"wink", X:"sleep"};
+const MOUTH = {I:"w", O:"o", T:"smile", S:"smile", Z:"w", J:"o", L:"smile", X:"o"};
+const SCORE = [0, 100, 300, 500, 800];
+const $ = id => document.getElementById(id);
+const bc = $("board"), g = bc.getContext("2d"), hc = $("hold"), hg = hc.getContext("2d"), nc = $("next"), ng = nc.getContext("2d");
+const rot = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
+const ccw = m => rot(rot(rot(m)));
+let cs = 28, mini = 16, nextCount = 3, dpr = 1, sprites = {}, parts = [], acc = 0;
+let best = 0; try { best = +localStorage.getItem("mallang-best") || 0; } catch (e) {}
+const empty = () => Array.from({length: ROWS}, () => Array(COLS).fill(0));
+let S = {board: empty(), cur: null, queue: [], hold: null, canHold: true, score: 0, lines: 0, level: 1, mode: "title", lockT: 0, resets: 0, anim: null, overAt: 0};
+
+// --- 말랑 블록 그리기 ---
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function paintCell(c, s, t) {
+  const [base, dark] = COL[t], p = s * .05, r = s * .3, ink = "#3b2330";
+  c.fillStyle = dark; rr(c, p, p * 1.8, s - 2 * p, s - 2 * p - p * .8, r); c.fill();
+  c.fillStyle = base; rr(c, p, p, s - 2 * p, s - 2 * p - p * 1.2, r); c.fill();
+  const gr = c.createLinearGradient(0, 0, 0, s * .7); gr.addColorStop(0, "rgba(255,255,255,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = gr; c.fill();
+  c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.ellipse(s * .29, s * .23, s * .12, s * .065, -.5, 0, 7); c.fill();
+  if (s < 10) return;
+  const ey = s * .47, er = s * .075, lw = Math.max(1, s * .055);
+  c.strokeStyle = c.fillStyle = ink; c.lineWidth = lw; c.lineCap = "round";
+  const eye = (x, kind) => {
+    c.beginPath();
+    if (kind === "dot") { c.fillStyle = ink; c.arc(x, ey, er, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(x - er * .35, ey - er * .35, er * .38, 0, 7); c.fill(); }
+    else if (kind === "happy") { c.arc(x, ey + er * .6, er * 1.05, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+    else { c.moveTo(x - er, ey + er * .2); c.lineTo(x + er, ey + er * .2); c.stroke(); }
+  };
+  const f = FACE[t]; eye(s * .35, f === "wink" ? "dot" : f); eye(s * .65, f === "wink" ? "happy" : f);
+  c.fillStyle = "rgba(255,105,150,.5)";
+  c.beginPath(); c.ellipse(s * .21, s * .6, s * .08, s * .048, 0, 0, 7); c.fill();
+  c.beginPath(); c.ellipse(s * .79, s * .6, s * .08, s * .048, 0, 0, 7); c.fill();
+  c.strokeStyle = c.fillStyle = ink; c.beginPath();
+  const m = MOUTH[t];
+  if (m === "smile") { c.arc(s * .5, s * .57, s * .07, Math.PI * .15, Math.PI * .85); c.stroke(); }
+  else if (m === "w") { c.arc(s * .455, s * .59, s * .045, Math.PI * .1, Math.PI * .9); c.stroke(); c.beginPath(); c.arc(s * .545, s * .59, s * .045, Math.PI * .1, Math.PI * .9); c.stroke(); }
+  else { c.ellipse(s * .5, s * .63, s * .038, s * .048, 0, 0, 7); c.fill(); }
+}
+function sprite(t, s) {
+  const k = t + s; if (sprites[k]) return sprites[k];
+  const cv = document.createElement("canvas"); cv.width = cv.height = Math.ceil(s * dpr);
+  const c = cv.getContext("2d"); c.scale(dpr, dpr); paintCell(c, s, t);
+  return sprites[k] = cv;
+}
+function heart(c, x, y, r) { c.beginPath(); c.moveTo(x, y + r * .9); c.bezierCurveTo(x - r * 1.6, y - r * .2, x - r * .6, y - r * 1.4, x, y - r * .45); c.bezierCurveTo(x + r * .6, y - r * 1.4, x + r * 1.6, y - r * .2, x, y + r * .9); c.fill(); }
+
+// --- 판 규칙 ---
+const fits = (m, x, y) => m.every((row, r) => row.every((v, c) => !v || (x + c >= 0 && x + c < COLS && y + r < ROWS && (y + r < 0 || !S.board[y + r][x + c]))));
+function nextType() {
+  while (S.queue.length < 7) { const bag = Object.keys(SHAPES); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } S.queue.push(...bag); }
+  return S.queue.shift();
+}
+function spawn(t) {
+  const m = SHAPES[t].map(r => r.slice());
+  S.cur = {t, m, x: Math.floor((COLS - m.length) / 2), y: 1}; S.lockT = 0; S.resets = 0; acc = 0;
+  if (!fits(m, S.cur.x, S.cur.y)) gameOver();
+}
+function ghostY() { let y = S.cur.y; while (fits(S.cur.m, S.cur.x, y + 1)) y++; return y; }
+function touched() { if (!fits(S.cur.m, S.cur.x, S.cur.y + 1) && S.resets < 15) { S.lockT = 0; S.resets++; } }
+function move(dx) { if (fits(S.cur.m, S.cur.x + dx, S.cur.y)) { S.cur.x += dx; touched(); } }
+function turn(dir) {
+  const m = dir > 0 ? rot(S.cur.m) : ccw(S.cur.m);
+  for (const [dx, dy] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1],[-1,-1],[1,-1]]) if (fits(m, S.cur.x + dx, S.cur.y + dy)) { S.cur.m = m; S.cur.x += dx; S.cur.y += dy; touched(); return; }
+}
+function soft() { if (fits(S.cur.m, S.cur.x, S.cur.y + 1)) { S.cur.y++; S.score += 1; acc = 0; hud(); } }
+function hard() { const y = ghostY(); S.score += 2 * (y - S.cur.y); S.cur.y = y; lock(); }
+function holdIt() {
+  if (!S.canHold) return; const t = S.cur.t;
+  if (S.hold) spawn(S.hold); else spawn(nextType());
+  S.hold = t; S.canHold = false; minis();
+}
+function lock() {
+  const {m, x, y, t} = S.cur; let out = false;
+  m.forEach((row, r) => row.forEach((v, c) => { if (v) { if (y + r < HID) out = true; if (y + r >= 0) S.board[y + r][x + c] = t; } }));
+  S.cur = null; S.canHold = true;
+  if (out) return gameOver();
+  const full = []; S.board.forEach((row, r) => { if (row.every(Boolean)) full.push(r); });
+  if (full.length) {
+    S.anim = {rows: full, t: performance.now()};
+    if (!CALM) full.forEach(r => S.board[r].forEach((t, c) => { for (let k = 0; k < 2; k++) parts.push({x: (c + .5) * cs, y: (r - HID + .5) * cs, vx: (Math.random() - .5) * cs * .02, vy: -(Math.random() * .6 + .3) * cs * .02, life: 800, max: 800, col: COL[t][0], r: cs * (.16 + Math.random() * .12)}); }));
+  } else { spawn(nextType()); minis(); }
+  hud();
+}
+function finishClear() {
+  const n = S.anim.rows.length;
+  S.board = S.board.filter((_, r) => !S.anim.rows.includes(r));
+  while (S.board.length < ROWS) S.board.unshift(Array(COLS).fill(0));
+  S.score += SCORE[n] * S.level; S.lines += n; S.level = 1 + Math.floor(S.lines / 10);
+  S.anim = null; spawn(nextType()); minis(); hud();
+}
+function gameOver() {
+  S.mode = "over"; S.cur = null; S.overAt = performance.now();
+  const isBest = S.score > best && S.score > 0;
+  if (isBest) { best = S.score; try { localStorage.setItem("mallang-best", best); } catch (e) {} }
+  hud(); showCard("over", isBest);
+}
+function start() {
+  Object.assign(S, {board: empty(), queue: [], hold: null, canHold: true, score: 0, lines: 0, level: 1, anim: null, mode: "play"});
+  parts = []; spawn(nextType()); minis(); hud(); showCard(null);
+}
+function pause() {
+  if (S.mode === "play") { S.mode = "pause"; showCard("pause"); }
+  else if (S.mode === "pause") { S.mode = "play"; showCard(null); }
+}
+
+// --- 화면 ---
+function hud() {
+  $("score").textContent = S.score.toLocaleString(); $("best").textContent = Math.max(best, S.score).toLocaleString();
+  $("level").textContent = S.level; $("lines").textContent = S.lines;
+}
+function showCard(kind, isBest) {
+  $("ov").hidden = !kind; if (!kind) { $("well").focus?.(); return; }
+  const c = {
+    title: `<h2>말랑 테트리스</h2><p>블록 친구들을 차곡차곡 쌓아서 한 줄을 꽉 채워 주세요.</p><button class="go" id="goBtn">시작하기</button><small>줄을 지우면 친구들이 하트로 변해요</small>`,
+    pause: `<h2>잠깐 쉬는 중</h2><p>친구들도 숨 돌리는 중이에요.</p><button class="go" id="goBtn">계속하기</button>`,
+    over: `<h2>앗, 꽉 찼어요</h2><p>점수 <b id="finalScore"></b>${isBest ? "<br>최고 기록이에요!" : ""}</p><button class="go" id="goBtn">다시 하기</button>`
+  }[kind];
+  $("card").innerHTML = c;
+  if (kind === "over") $("finalScore").textContent = S.score.toLocaleString();
+  $("goBtn").onclick = kind === "pause" ? pause : start;
+  if (kind !== "over") $("goBtn").focus({preventScroll: true}); // 끝 화면 버튼에 포커스 주면 스페이스 연타가 눌러 버림
+}
+function drawMini(c, cv, types, rows) {
+  const W = cv.width / dpr, H = cv.height / dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  types.forEach((t, i) => {
+    if (!t) return; const m = SHAPES[t], cells = [];
+    m.forEach((row, r) => row.forEach((v, cc) => v && cells.push([cc, r])));
+    const xs = cells.map(p => p[0]), ys = cells.map(p => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs) + 1, h = Math.max(...ys) - Math.min(...ys) + 1;
+    const ox = (W - w * mini) / 2 - Math.min(...xs) * mini, oy = i * (H / rows) + (H / rows - h * mini) / 2 - Math.min(...ys) * mini;
+    cells.forEach(([x, y]) => c.drawImage(sprite(S.mode === "over" ? "X" : t, mini), ox + x * mini, oy + y * mini, mini, mini));
+  });
+}
+function minis() { drawMini(hg, hc, [S.hold], 1); drawMini(ng, nc, S.queue.slice(0, nextCount), nextCount); }
+function draw(now) {
+  const W = COLS * cs, H = (ROWS - HID) * cs;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  g.fillStyle = "#f6d6e3";
+  for (let r = 1; r < ROWS - HID; r++) for (let c = 1; c < COLS; c++) { g.beginPath(); g.arc(c * cs, r * cs, Math.max(1, cs * .05), 0, 7); g.fill(); }
+  const over = S.mode === "over", a = S.anim, p = a ? Math.min(1, (now - a.t) / CLEAR_MS) : 0;
+  for (let r = HID; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const t = S.board[r][c]; if (!t) continue;
+    const x = c * cs, y = (r - HID) * cs;
+    if (a && a.rows.includes(r)) {
+      const k = 1 - p, sz = cs * (1 + .25 * Math.sin(p * Math.PI)) * Math.max(k, .01);
+      g.globalAlpha = k; g.drawImage(sprite(t, cs), x + (cs - sz) / 2, y + (cs - sz) / 2, sz, sz); g.globalAlpha = 1;
+      g.fillStyle = `rgba(255,255,255,${.6 * k})`; g.fillRect(x, y, cs, cs);
+    } else g.drawImage(sprite(over ? "X" : t, cs), x, y, cs, cs);
+  }
+  if (S.cur && !a && S.mode !== "over") {
+    const {m, x, t} = S.cur, gy = ghostY();
+    g.strokeStyle = COL[t][1]; g.fillStyle = COL[t][0] + "33"; g.lineWidth = 2; g.setLineDash([4, 3]);
+    m.forEach((row, r) => row.forEach((v, c) => { if (v && gy + r >= HID) { rr(g, (x + c) * cs + 3, (gy + r - HID) * cs + 3, cs - 6, cs - 6, cs * .25); g.fill(); g.stroke(); } }));
+    g.setLineDash([]);
+    m.forEach((row, r) => row.forEach((v, c) => { if (v && S.cur.y + r >= HID) g.drawImage(sprite(t, cs), (x + c) * cs, (S.cur.y + r - HID) * cs, cs, cs); }));
+  }
+  parts.forEach(q => { g.globalAlpha = Math.max(0, q.life / q.max); g.fillStyle = q.col; heart(g, q.x, q.y, q.r); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke(); });
+  g.globalAlpha = 1;
+}
+function layout() {
+  const narrow = innerWidth < 640; dpr = Math.min(2, window.devicePixelRatio || 1);
+  const availH = innerHeight - 52 - 70 - (narrow ? 170 : 30) - (narrow ? 50 : 70); // 좁으면 점수 줄 두 칸이 위에 붙음
+  const availW = narrow ? innerWidth - 32 - 20 - 14 : innerWidth - 32 - 236 - 28 - 28 - 14;
+  cs = Math.max(12, Math.min(34, Math.floor(Math.min(availH / (ROWS - HID), availW / COLS))));
+  mini = Math.round(cs * (narrow ? .45 : .6)); nextCount = narrow ? 1 : 3;
+  const size = (cv, w, h) => { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px"; };
+  size(bc, COLS * cs, (ROWS - HID) * cs); size(hc, mini * 4.4, mini * 2.6); size(nc, mini * 4.4, mini * 2.8 * nextCount);
+  sprites = {}; minis();
+}
+
+// --- 조작 ---
+function act(a) {
+  if (S.mode !== "play" || S.anim || !S.cur) return;
+  if (a === "left") move(-1); else if (a === "right") move(1); else if (a === "rot") turn(1); else if (a === "ccw") turn(-1);
+  else if (a === "down") soft(); else if (a === "drop") hard(); else if (a === "hold") holdIt();
+}
+const KEYS = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "rot", x: "rot", X: "rot", z: "ccw", Z: "ccw", ArrowDown: "down", " ": "drop", c: "hold", C: "hold", Shift: "hold"};
+addEventListener("keydown", e => {
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") { pause(); e.preventDefault(); return; }
+  // 끝난 직후 연타한 스페이스로 바로 재시작되지 않게: 끝 화면은 Enter 로만, 0.6초 뒤부터
+  const ready = S.mode === "title" ? (e.key === "Enter" || e.key === " ") : S.mode === "over" && e.key === "Enter" && performance.now() - S.overAt > 600;
+  if (ready && e.target.tagName !== "BUTTON") { start(); e.preventDefault(); return; }
+  const a = KEYS[e.key]; if (!a) return; e.preventDefault();
+  if (e.repeat && (a === "rot" || a === "ccw" || a === "drop" || a === "hold")) return;
+  act(a);
+});
+let rep = null;
+const stopRep = () => { clearTimeout(rep?.t); clearInterval(rep?.i); rep?.b.classList.remove("on"); rep = null; };
+$("pad").addEventListener("pointerdown", e => {
+  const b = e.target.closest("button"); if (!b) return; e.preventDefault(); stopRep();
+  const a = b.dataset.a; act(a); b.classList.add("on"); rep = {b};
+  if (a === "left" || a === "right" || a === "down") rep.t = setTimeout(() => { rep && (rep.i = setInterval(() => act(a), 55)); }, 170);
+});
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => $("pad").addEventListener(ev, stopRep));
+$("pad").addEventListener("keydown", e => { const b = e.target.closest("button"); if (b && (e.key === "Enter")) { act(b.dataset.a); e.stopPropagation(); e.preventDefault(); } });
+$("pad").addEventListener("contextmenu", e => e.preventDefault());
+bc.addEventListener("pointerdown", e => { e.preventDefault(); act("rot"); });
+$("pauseBtn").onclick = pause;
+document.addEventListener("visibilitychange", () => { if (document.hidden && S.mode === "play") pause(); });
+addEventListener("resize", layout);
+
+// --- 시간 ---
+let last = performance.now();
+function update(dt, now) {
+  if (S.anim) { if (now - S.anim.t >= CLEAR_MS) finishClear(); return; }
+  if (!S.cur) return;
+  if (fits(S.cur.m, S.cur.x, S.cur.y + 1)) {
+    S.lockT = 0; acc += dt;
+    const every = Math.max(70, 800 - (S.level - 1) * 75);
+    if (acc >= every) { acc = 0; S.cur.y++; }
+  } else if ((S.lockT += dt) >= 450) lock();
+}
+function frame(now) {
+  const dt = Math.min(50, now - last); last = now;
+  if (S.mode === "play") update(dt, now);
+  parts = parts.filter(q => (q.life -= dt) > 0);
+  parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += cs * .00004 * dt; });
+  draw(now); requestAnimationFrame(frame);
+}
+
+// --- 첫 화면: 놀던 중인 판 ---
+function demo() {
+  const rows = ["..........", "I........L", "I.......ZL", "IJ....SZZL", "IJJJ.SSZOO", "TTT.LLL.OO", "OOT.L.SSJJ"];
+  rows.forEach((s, i) => [...s].forEach((ch, c) => { S.board[ROWS - rows.length + i][c] = ch === "." ? 0 : ch; }));
+  S.cur = {t: "T", m: rot(SHAPES.T), x: 4, y: 12}; S.queue = ["S", "O", "L"]; S.hold = "I";
+}
+const boot = d => {
+  if (d && d.board && d.board.length === ROWS) { Object.assign(S, d, {anim: null, lockT: 0, mode: d.mode === "play" ? "pause" : d.mode}); }
+  else demo();
+  layout(); hud(); showCard(S.mode === "play" ? null : S.mode);
+  requestAnimationFrame(t => { last = t; frame(t); });
+};
+window.claude?.hot?.snapshot?.(() => ({board: S.board, cur: S.cur, queue: S.queue, hold: S.hold, canHold: S.canHold, score: S.score, lines: S.lines, level: S.level, mode: S.mode}));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
