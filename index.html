@@ -19,16 +19,18 @@ html,body{height:100%;margin:0}
 body{background:#ffe3ee radial-gradient(#ffd0e1 2.5px,transparent 3px) 0 0/24px 24px;color:var(--ink);font:16px/1.4 "Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:auto;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .app{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 16px}
 header{position:relative;display:flex;align-items:center;gap:12px}
-.bunny{width:54px;height:60px;flex:none;display:block}
+.bunny{width:56px;height:66px;flex:none;display:block}
 .bunny.hop{animation:hop .45s ease-out 2}
 @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) rotate(-4deg)}}
 .bubble{position:absolute;left:0;top:calc(100% + 8px);z-index:5;background:#fff;border:3px solid var(--pink);border-radius:14px;padding:6px 12px;font-size:17px;color:var(--rose);white-space:nowrap;box-shadow:0 4px 0 var(--pinkd);opacity:0;transform:translateY(-4px) scale(.95);transition:opacity .2s,transform .2s;pointer-events:none}
 .bubble::before{content:"";position:absolute;left:18px;top:-17px;border:7px solid transparent;border-bottom:10px solid var(--pink)}
 .bubble.show{opacity:1;transform:none}
-.card .bunny{width:72px;height:80px;margin:0 auto 2px}
+.card .bunny{width:72px;height:85px;margin:0 auto 2px}
 .card .cast{display:flex;justify-content:center;gap:2px;margin:0 0 12px}
-.card .cast .bunny{width:34px;height:38px;margin:0}
-.friend .bunny{width:96px;height:108px;margin:4px auto 0}
+.card .cast .bunny{width:36px;height:43px;margin:0}
+.pic{object-fit:contain;border-radius:12px}
+.pic.sad{filter:grayscale(.45) brightness(.95)}
+.friend .bunny{width:100px;height:118px;margin:4px auto 0}
 .friend b{display:block;text-align:center;font-weight:400;font-size:18px}
 .bubble small{display:block;font-size:13px;color:var(--soft);line-height:1.2}
 @media(prefers-reduced-motion:reduce){.bunny.hop{animation:none}.bubble{transition:none}}
@@ -169,7 +171,7 @@ const tippy = mood => `<svg class="bunny" viewBox="0 0 64 72" aria-hidden="true"
   <g fill="#ff9fbd" opacity=".75"><ellipse cx="16.5" cy="53" rx="5" ry="3"/><ellipse cx="47.5" cy="53" rx="5" ry="3"/></g>
   ${EYES[mood]}<ellipse cx="32" cy="51" rx="2.4" ry="1.8" fill="#ff7a9e"/>${MOUTHS[mood]}</svg>`;
 const P_EYES = {
-  normal: c => `<ellipse cx="25" cy="47" rx="3.3" ry="4.3" fill="${c}"/><ellipse cx="39" cy="47" rx="3.3" ry="4.3" fill="${c}"/><path d="M21.5 43.2q3.5-2 7 0M35.5 43.2q3.5-2 7 0" ${LINE}/><circle cx="24" cy="45.4" r="1.4" fill="#fff"/><circle cx="38" cy="45.4" r="1.4" fill="#fff"/>`,
+  normal: c => `<g fill="${c}"><ellipse cx="25" cy="47" rx="3.4" ry="4.4"/><ellipse cx="39" cy="47" rx="3.4" ry="4.4"/></g><g fill="${INK}" opacity=".45"><ellipse cx="25" cy="48" rx="1.9" ry="2.6"/><ellipse cx="39" cy="48" rx="1.9" ry="2.6"/></g><path d="M21.2 43.4q3.8-2.4 7.6 0M35.2 43.4q3.8-2.4 7.6 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><g fill="#fff"><circle cx="24" cy="45.3" r="1.5"/><circle cx="38" cy="45.3" r="1.5"/><circle cx="26.2" cy="49.4" r=".7"/><circle cx="40.2" cy="49.4" r=".7"/></g>`,
   happy: () => `<path d="M21.5 48q3.5-5 7 0M35.5 48q3.5-5 7 0" ${LINE}/>`,
   sad: () => `<path d="M21.5 48.5l7-2.2M42.5 48.5l-7-2.2" ${LINE}/><path d="M22 50.5c-2 3-2 5 0 6 2-1 2-3 0-6z" fill="#7fd3ff"/>`
 };
@@ -178,39 +180,60 @@ const P_MOUTH = {
   happy: `<path d="M28 53.5q4 6 8 0z" fill="#ff7a9e" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
   sad: `<path d="M29 56.5q3-3 6 0" ${LINE}/>`
 };
-const SHORT = h => `<path d="M12 48Q10 24 32 23Q54 24 52 48Q51 58 47 60H17Q13 58 12 48z" fill="${h}"/>`;
-const LONG = h => `<path d="M11 46Q10 23 32 22Q54 23 53 46L56 70H8z" fill="${h}"/>`;
+// 뒷머리 / 옆머리(얼굴 앞) / 옷 / 소품 — 캐릭터마다 다른 부분
+const SHORT = h => `<path d="M12 48Q10 24 32 23Q54 24 52 48Q51 58 47 61H17Q13 58 12 48z" fill="${h}"/>`;
+const LONG = h => `<path d="M11 46Q10 23 32 22Q54 23 53 46L57 76H7z" fill="${h}"/>`;
 const BACK = {
   cocoa: SHORT, chino: LONG, chiya: LONG,
-  rize: h => `<ellipse cx="8" cy="52" rx="6" ry="15" fill="${h}"/><ellipse cx="56" cy="52" rx="6" ry="15" fill="${h}"/>` + SHORT(h),
-  sharo: h => SHORT(h) + `<g fill="${h}"><circle cx="13" cy="52" r="6"/><circle cx="51" cy="52" r="6"/><circle cx="12" cy="42" r="5"/><circle cx="52" cy="42" r="5"/></g>`
+  rize: h => `<path d="M10 36Q2 52 6 72Q11 66 13 50z" fill="${h}"/><path d="M54 36Q62 52 58 72Q53 66 51 50z" fill="${h}"/>` + SHORT(h),
+  sharo: h => SHORT(h) + `<g fill="${h}"><circle cx="13" cy="53" r="6"/><circle cx="51" cy="53" r="6"/><circle cx="12" cy="43" r="5"/><circle cx="52" cy="43" r="5"/><circle cx="16" cy="60" r="4.5"/><circle cx="48" cy="60" r="4.5"/></g>`
 };
-const TIPPY_HAT = `<g stroke="#e8dce2"><ellipse cx="23" cy="11" rx="2.6" ry="4.2" fill="#fff" stroke-width="1.5"/><ellipse cx="41" cy="11" rx="2.6" ry="4.2" fill="#fff" stroke-width="1.5"/><ellipse cx="32" cy="18" rx="14" ry="9" fill="#fff" stroke-width="2"/></g><circle cx="28" cy="18" r="1.3" fill="${INK}"/><circle cx="36" cy="18" r="1.3" fill="${INK}"/>`;
+const LOCKS = {
+  short: h => `<path d="M14.5 42Q13 54 17.5 61Q19.5 53 19.5 45z" fill="${h}"/><path d="M49.5 42Q51 54 46.5 61Q44.5 53 44.5 45z" fill="${h}"/>`,
+  long: h => `<path d="M14.5 42Q12 58 16 68Q19.5 56 19.5 45z" fill="${h}"/><path d="M49.5 42Q52 58 48 68Q44.5 56 44.5 45z" fill="${h}"/>`
+};
+const RABBIT_HOUSE = v => `<path d="M12 76Q14 63 32 62Q50 63 52 76z" fill="#fff"/><path d="M13 76Q15 65 25 63L32 73L39 63Q49 65 51 76z" fill="${v}"/><path d="M26 62.5L32 69L38 62.5z" fill="#fff" stroke="#e5d6dc" stroke-width="1"/><path d="M32 67.5l-4.2-2.6v5.2zM32 67.5l4.2-2.6v5.2z" fill="${INK}"/><circle cx="32" cy="67.5" r="1.3" fill="${INK}"/>`;
+const CLOTH = {
+  cocoa: RABBIT_HOUSE("#ff9fbd"), chino: RABBIT_HOUSE("#8ab4e8"), rize: RABBIT_HOUSE("#b79be6"),
+  chiya: `<path d="M12 76Q14 63 32 62Q50 63 52 76z" fill="#5fae7c"/><path d="M25 62.5L32 74L39 62.5" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M27.5 62.5L32 70L36.5 62.5" fill="none" stroke="#e9c46a" stroke-width="1.6"/>`,
+  sharo: `<path d="M12 76Q14 63 32 62Q50 63 52 76z" fill="#ffd76b"/><path d="M24 63q8 7 16 0" fill="#fff" stroke="#e8c45a" stroke-width="1"/><circle cx="32" cy="69" r="1.8" fill="#ff8fb1"/>`
+};
+const TIPPY_HAT = `<g stroke="#e8dce2"><ellipse cx="23" cy="11" rx="2.6" ry="4.2" fill="#fff" stroke-width="1.5"/><ellipse cx="41" cy="11" rx="2.6" ry="4.2" fill="#fff" stroke-width="1.5"/><ellipse cx="32" cy="18" rx="14" ry="9" fill="#fff" stroke-width="2"/></g><g fill="#fff"><circle cx="19" cy="20" r="3"/><circle cx="45" cy="20" r="3"/></g><circle cx="28" cy="18" r="1.3" fill="${INK}"/><circle cx="36" cy="18" r="1.3" fill="${INK}"/>`;
+const XPIN = (x, y) => `<path d="M${x} ${y}l4 4M${x + 4} ${y}l-4 4" stroke="#2d5fa6" stroke-width="1.9" stroke-linecap="round"/>`;
 const ACC = {
-  cocoa: `<g fill="#ff8fb1"><circle cx="46" cy="29.5" r="2.6"/><circle cx="49.5" cy="32.5" r="2.6"/><circle cx="46" cy="35.5" r="2.6"/><circle cx="42.5" cy="32.5" r="2.6"/></g><circle cx="46" cy="32.5" r="1.8" fill="#ffe066"/>`,
-  chino: `<path d="M16 37l4 4M20 37l-4 4M20 32l4 4M24 32l-4 4" stroke="#2d5fa6" stroke-width="1.8" stroke-linecap="round"/>` + TIPPY_HAT,
-  rize: `<g fill="#4b3a6b"><path d="M8 37l-5-3v6zM8 37l5-3v6zM56 37l-5-3v6zM56 37l5-3v6z"/></g>`,
-  chiya: `<path d="M15 33Q32 18 49 33" fill="none" stroke="#5fae7c" stroke-width="3.5" stroke-linecap="round"/>`,
-  sharo: `<path d="M15 33Q32 18 49 33" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`
+  cocoa: `<g fill="#ff8fb1"><circle cx="46" cy="29.5" r="2.6"/><circle cx="49.5" cy="32.5" r="2.6"/><circle cx="46" cy="35.5" r="2.6"/><circle cx="42.5" cy="32.5" r="2.6"/></g><circle cx="46" cy="32.5" r="1.8" fill="#ffe066"/><path d="M31 24q-2-6 3-8" fill="none" stroke="#d39a64" stroke-width="2.2" stroke-linecap="round"/>`,
+  chino: XPIN(15, 38) + XPIN(18, 33) + TIPPY_HAT,
+  rize: `<g fill="${INK}"><path d="M10 35l-6-3.5v7zM10 35l6-3.5v7zM54 35l-6-3.5v7zM54 35l6-3.5v7z"/><circle cx="10" cy="35" r="1.6"/><circle cx="54" cy="35" r="1.6"/></g>`,
+  chiya: `<path d="M15 33Q32 18 49 33" fill="none" stroke="#5fae7c" stroke-width="3.5" stroke-linecap="round"/><g fill="#5fae7c"><path d="M48 31l5-5 1 7z"/><path d="M48 31l-1 7 6-1z"/></g>`,
+  sharo: `<g stroke="#f0a9c0" stroke-width="1.6"><ellipse cx="24" cy="13" rx="3.6" ry="9" fill="#fff" transform="rotate(-14 24 22)"/><ellipse cx="40" cy="13" rx="3.6" ry="9" fill="#fff" transform="rotate(14 40 22)"/></g><g fill="#ffc2d4"><ellipse cx="24" cy="14" rx="1.6" ry="6" transform="rotate(-14 24 22)"/><ellipse cx="40" cy="14" rx="1.6" ry="6" transform="rotate(14 40 22)"/></g><path d="M15 31Q32 19 49 31" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`
 };
 const CAST = [
-  {n: "코코아", s: "cocoa", h: "#d39a64", e: "#8d6bbf", cl: "#ff9fbd", hi: "언니한테 맡겨! 같이 쌓아 보자!"},
-  {n: "치노", s: "chino", h: "#b8d8f2", e: "#4b78c4", cl: "#8ab4e8", hi: "…집중해서 차근차근 해 봐요."},
-  {n: "리제", s: "rize", h: "#8f6cc7", e: "#6e52a8", cl: "#b79be6", hi: "좋아, 지금부터 실전 훈련이다!"},
-  {n: "치야", s: "chiya", h: "#2f2b36", e: "#7a5a46", cl: "#7fcf9c", hi: "천천히, 차곡차곡 쌓으면 돼요."},
-  {n: "샤로", s: "sharo", h: "#f3d37c", e: "#5c86c9", cl: "#ffd76b", hi: "여, 여기까지 오다니 제법인걸!"},
+  {n: "코코아", s: "cocoa", h: "#d39a64", e: "#8d6bbf", lk: "short", hi: "언니한테 맡겨! 같이 쌓아 보자!"},
+  {n: "치노", s: "chino", h: "#b8d8f2", e: "#4b78c4", lk: "long", hi: "…집중해서 차근차근 해 봐요."},
+  {n: "리제", s: "rize", h: "#8f6cc7", e: "#6e52a8", lk: "short", hi: "좋아, 지금부터 실전 훈련이다!"},
+  {n: "치야", s: "chiya", h: "#2f2b36", e: "#7a5a46", lk: "long", hi: "천천히, 차곡차곡 쌓으면 돼요."},
+  {n: "샤로", s: "sharo", h: "#f3d37c", e: "#5c86c9", lk: "short", hi: "여, 여기까지 오다니 제법인걸!"},
   {n: "티피", s: "tippy", hi: "후후, 여기부턴 내가 지켜보겠다."}
 ];
 const ci = () => (S.level - 1) % CAST.length;
+// images/코드이름.png(또는 .jpg)가 있으면 그림 대신 그 파일을 씀 — 회장 컴퓨터 전용, GitHub에는 안 올라감
+const PICS = {};
+let lastMood = "normal";
+Promise.allSettled(CAST.map(c => new Promise((ok, no) => {
+  const exts = ["png", "jpg"], tryNext = () => { if (!exts.length) return no(); const im = new Image(); im.onload = () => { PICS[c.s] = im.src; ok(); }; im.onerror = tryNext; im.src = `images/${c.s}.${exts.shift()}`; };
+  tryNext();
+}))).then(() => { if (!Object.keys(PICS).length) return; $("bun").innerHTML = $("friend").innerHTML = chara(ci(), lastMood); if (S.mode === "title" || S.mode === "pause") showCard(S.mode); });
 function chara(i, mood) {
-  const c = CAST[i]; if (c.s === "tippy") return tippy(mood);
-  return `<svg class="bunny" viewBox="0 0 64 72" aria-hidden="true">${BACK[c.s](c.h)}<path d="M18 72Q20 61 32 61Q44 61 46 72z" fill="${c.cl}"/>
-  <ellipse cx="32" cy="45" rx="17.5" ry="16.5" fill="#ffe8da"/><path d="M14 45Q12 25 32 24Q52 25 50 45Q47 35 41 37Q37 31 32 36Q27 31 23 37Q17 35 14 45z" fill="${c.h}"/>
+  const c = CAST[i];
+  if (PICS[c.s]) return `<img class="bunny pic${mood === "sad" ? " sad" : ""}" src="${PICS[c.s]}" alt="">`;
+  if (c.s === "tippy") return tippy(mood);
+  return `<svg class="bunny" viewBox="0 0 64 76" aria-hidden="true">${BACK[c.s](c.h)}${CLOTH[c.s]}<path d="M28.5 57h7v6h-7z" fill="#f6d5c4"/>
+  <ellipse cx="32" cy="45" rx="17.5" ry="16.5" fill="#ffe8da"/>${LOCKS[c.lk](c.h)}<path d="M14 45Q12 25 32 24Q52 25 50 45Q47 35 41 37Q37 31 32 36Q27 31 23 37Q17 35 14 45z" fill="${c.h}"/><path d="M21 30Q32 25.5 43 30" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
   ${ACC[c.s]}<g fill="#ff9fbd" opacity=".7"><ellipse cx="19.5" cy="52.5" rx="4" ry="2.4"/><ellipse cx="44.5" cy="52.5" rx="4" ry="2.4"/></g>${P_EYES[mood](c.e)}${P_MOUTH[mood]}</svg>`;
 }
 let sayT = 0;
 function say(text, mood, ms) {
-  clearTimeout(sayT); const c = CAST[ci()];
+  clearTimeout(sayT); lastMood = mood; const c = CAST[ci()];
   $("bun").innerHTML = $("friend").innerHTML = chara(ci(), mood); $("bun").title = $("fname").textContent = c.n;
   const b = $("bubble"), who = document.createElement("small"); who.textContent = c.n;
   b.replaceChildren(who, text); b.classList.toggle("show", !!text);
